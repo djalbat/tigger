@@ -1,12 +1,13 @@
 "use strict";
 
 import { Readable } from "stream";
-import { methods, requestUtilities } from "necessary";
+import { methods, requestUtilities, responseUtilities } from "necessary";
 
-import { END, DATA, EMPTY_STRING, GITHUB_API_HOST } from "../constants";
+import { GITHUB_API_HOST } from "../constants";
 import { headersFromUserAgentAndGitHubAccessToken, headersFromUserAgentClientIdAndClientSecret } from "../utilities/headers";
 
 const { createRequest } = requestUtilities,
+      { contentFromResponse } = responseUtilities,
       { GET_METHOD, POST_METHOD, DELETE_METHOD, PATCH_METHOD } = methods;
 
 export function getRequest(uri, query, userAgent, clientId, clientSecret, callback) {
@@ -15,8 +16,7 @@ export function getRequest(uri, query, userAgent, clientId, clientSecret, callba
         headers = headersFromUserAgentClientIdAndClientSecret(userAgent, clientId, clientSecret),
         request = createRequest(host, uri, query, method, headers, (error, response) => {
           contentFromResponse(response, (content) => {
-            const jsonString = content,  ///
-                  json = JSON.parse(jsonString);
+            const json = JSON.parse(content); ///
 
             callback(error, json);
           });
@@ -31,8 +31,7 @@ export function postRequest(uri, query, content, userAgent, gitHubAccessToken, c
         headers = headersFromUserAgentAndGitHubAccessToken(userAgent, gitHubAccessToken),
         postRequest = createRequest(host, uri, query, method, headers, (error, response) => {
           contentFromResponse(response, (content) => {
-            const jsonString = content,  ///
-                  json = JSON.parse(jsonString);
+            const json = JSON.parse(content); ///
 
             callback(error, json);
           });
@@ -48,8 +47,7 @@ export function patchRequest(uri, query, content, userAgent, gitHubAccessToken, 
         headers = headersFromUserAgentAndGitHubAccessToken(userAgent, gitHubAccessToken),
         postRequest = createRequest(host, uri, query, method, headers, (error, response) => {
           contentFromResponse(response, (content) => {
-            const jsonString = content,  ///
-                  json = JSON.parse(jsonString);
+            const json = JSON.parse(content); ///
 
             callback(error, json);
           });
@@ -65,23 +63,11 @@ export function deleteRequest(uri, query, userAgent, gitHubAccessToken, callback
         headers = headersFromUserAgentAndGitHubAccessToken(userAgent, gitHubAccessToken),
         deleteRequest = createRequest(host, uri, query, method, headers, (error, response) => {
           contentFromResponse(response, (content) => {
-            const string = content;  ///
+            const json = JSON.parse(content); ///
 
-            callback(error, string);
+            callback(error, json);
           });
         });
 
   deleteRequest.end();
-}
-
-function contentFromResponse(response, callback) {
-  let content = EMPTY_STRING;
-
-  response.on(DATA, (data) => {
-    content += data;
-  });
-
-  response.on(END, () => {
-    callback(content);
-  });
 }
